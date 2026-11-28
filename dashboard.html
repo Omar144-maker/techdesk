@@ -1,1 +1,60 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechDesk Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body style="padding:40px;">
+
+    <main id="dashboard" hidden>
+        <h1>Welcome to TechDesk</h1>
+        <p id="userEmail" style="margin:20px 0;"></p>
+        <p>You have successfully signed in.</p>
+
+        <button id="logout"
+            class="login-button"
+            style="max-width:200px; margin-top:25px;">
+            Sign out
+        </button>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+
+    <script>
+        async function checkUser() {
+            const { data, error } =
+                await supabaseClient.auth.getUser();
+
+            if (error || !data.user) {
+                window.location.replace("./");
+                return;
+            }
+
+            document.getElementById("userEmail").textContent =
+                data.user.email;
+
+            document.getElementById("dashboard").hidden = false;
+        }
+
+        document.getElementById("logout")
+            .addEventListener("click", async () => {
+                const { error } =
+                    await supabaseClient.auth.signOut();
+
+                if (error) {
+                    alert(error.message);
+                    return;
+                }
+
+                window.location.replace("./");
+            });
+
+        checkUser();
+    </script>
+</body>
+</html>
+
