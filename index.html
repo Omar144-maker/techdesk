@@ -1,1 +1,70 @@
 <!-- TechDesk Login Page -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechDesk | Sign In</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="login-container">
+        <section class="brand-panel">
+            <div class="logo">Tech<span>Desk</span></div>
+            <div class="brand-content">
+                <div class="eyebrow">IT SERVICE MANAGEMENT</div>
+                <h1>Better support.<br>Smarter IT.</h1>
+                <p>Manage incidents, resolve technical issues and streamline your IT operations from one powerful platform.</p>
+                <div class="features">
+                    <p>✓ Centralized ticket management</p>
+                    <p>✓ Intelligent asset tracking</p>
+                    <p>✓ Seamless IT support</p>
+                </div>
+            </div>
+            <small>TechDesk — Simplifying IT. Empowering People.</small>
+        </section>
+
+        <section class="login-panel">
+            <div class="login-box">
+                <div class="eyebrow">YOUR IT WORKSPACE</div>
+                <h2>Welcome back</h2>
+                <p class="subtitle">Sign in to your TechDesk account.</p>
+
+                <form id="loginForm">
+                    <label for="email">Email address</label>
+                    <input type="email" id="email"
+                           placeholder="name@company.com" required>
+
+                    <label for="password">Password</label>
+                    <div class="password-field">
+                        <input type="password" id="password"
+                               placeholder="Enter your password" required>
+                        <button type="button" id="togglePassword">Show</button>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember">
+                            <input type="checkbox" id="remember">
+                            Remember me
+                        </label>
+                        <a href="#" id="forgotPassword">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="login-button">
+                        Sign in
+                    </button>
+                    <p id="message" role="status"></p>
+                </form>
+
+                <p class="support">
+                    Having trouble signing in?<br>
+                    Contact your IT administrator.
+                </p>
+                <footer>© 2026 TechDesk. All rights reserved.</footer>
+            </div>
+        </section>
+    </main>
+    <script src="js/auth.js"></script>
+</body>
+</html>
