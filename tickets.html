@@ -392,6 +392,7 @@ function ticketReference(id) {
     return "TD-" + String(id).padStart(4, "0");
 }
 
+
 async function initialize() {
     try {
         const { data, error } =
@@ -412,6 +413,18 @@ async function initialize() {
 
         currentRole = result.data.role;
 
+        // Employee dashboard navigation
+        if (currentRole === "employee") {
+
+            $("homeLink").href = "employee.html";
+
+            $("homeLink").textContent = "Home";
+
+            document.querySelector(".header h1")
+                .textContent = "My support tickets";
+
+        }
+
         $("userInfo").textContent =
             data.user.email + " | " + currentRole;
 
@@ -420,9 +433,31 @@ async function initialize() {
         await loadDepartments();
         await loadTickets();
 
+        // Automatically open new ticket form
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        if (params.get("new") === "1") {
+
+            $("formMessage").textContent = "";
+
+            $("ticketDialog").showModal();
+
+            history.replaceState(
+                null,
+                "",
+                "tickets.html"
+            );
+
+        }
+
     } catch (error) {
+
         $("workspace").hidden = false;
+
         notify(error.message, true);
+
     }
 }
 
