@@ -1,1 +1,790 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TechDesk | Employees</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, Arial, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.sidebar {
+    position: fixed;
+    width: 220px;
+    height: 100vh;
+    background: #0f172a;
+    color: white;
+    padding: 24px 16px;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 45px;
+}
+
+.logo span {
+    color: #60a5fa;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2563eb;
+    color: white;
+}
+
+main {
+    margin-left: 220px;
+    padding: 32px;
+}
+
+h1 {
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.card small {
+    color: #64748b;
+}
+
+.card strong {
+    display: block;
+    font-size: 32px;
+    margin-top: 12px;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+input, select {
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    font: inherit;
+    max-width: 100%;
+}
+
+button {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+th, td {
+    padding: 16px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+}
+
+th {
+    background: #f8fafc;
+    color: #64748b;
+}
+
+.badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.technician {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.employee {
+    background: #dcfce7;
+    color: #166534;
+}
+
+dialog {
+    width: 480px;
+    max-width: 94vw;
+    border: none;
+    border-radius: 16px;
+    padding: 28px;
+}
+
+dialog::backdrop {
+    background: rgba(15,23,42,.65);
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    margin: 18px 0 8px;
+}
+
+dialog input,
+dialog select {
+    width: 100%;
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.secondary {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+#message, #editMessage {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+@media(max-width: 900px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 768px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        height: auto;
+    }
+
+    .logo {
+        margin-bottom: 15px;
+    }
+
+    .sidebar a {
+        display: inline-block;
+    }
+
+    main {
+        margin-left: 0;
+        padding: 16px;
+    }
+
+    .header {
+        flex-wrap: wrap;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="logo">Tech<span>Desk</span></div>
+
+    <a href="dashboard.html">Dashboard</a>
+    <a href="tickets.html">Tickets</a>
+    <a href="users.html" class="active">Employees</a>
+    <a href="#" id="logout">Sign out</a>
+</aside>
+
+<main>
+
+    <p id="loading">Verifying administrator access...</p>
+
+    <section id="workspace" hidden>
+
+        <div class="header">
+            <div>
+                <h1>Employee management</h1>
+
+                <p class="subtitle">
+                    Manage registered users and access permissions.
+                </p>
+
+                <p class="subtitle" id="userInfo"></p>
+            </div>
+
+            <button id="refresh">Refresh users</button>
+        </div>
+
+        <div class="stats">
+
+            <div class="card">
+                <small>Total users</small>
+                <strong id="totalUsers">0</strong>
+            </div>
+
+            <div class="card">
+                <small>Administrators</small>
+                <strong id="totalAdmins">0</strong>
+            </div>
+
+            <div class="card">
+                <small>Technicians</small>
+                <strong id="totalTechnicians">0</strong>
+            </div>
+
+            <div class="card">
+                <small>Employees</small>
+                <strong id="totalEmployees">0</strong>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <div class="filters">
+
+                <input id="search"
+                       placeholder="Search name or email..."
+                       aria-label="Search employees">
+
+                <select id="roleFilter"
+                        aria-label="Filter by role">
+                    <option value="">All roles</option>
+                    <option value="admin">Administrator</option>
+                    <option value="technician">Technician</option>
+                    <option value="employee">Employee</option>
+                </select>
+
+            </div>
+
+            <p id="message" role="status"></p>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Full name</th>
+                            <th>Email address</th>
+                            <th>Role</th>
+                            <th>Date registered</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="employeeList"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<dialog id="editDialog">
+
+    <h2>Edit employee</h2>
+
+    <p class="subtitle" id="editEmail"></p>
+
+    <form id="editForm">
+
+        <label for="fullName">Full name</label>
+
+        <input id="fullName"
+               maxlength="150"
+               required>
+
+        <label for="employeeRole">User role</label>
+
+        <select id="employeeRole">
+            <option value="admin">Administrator</option>
+            <option value="technician">IT Technician</option>
+            <option value="employee">Employee</option>
+        </select>
+
+        <p id="editMessage" role="status"></p>
+
+        <div class="actions">
+
+            <button type="button"
+                    class="secondary"
+                    id="cancel">
+                Cancel
+            </button>
+
+            <button type="submit" id="save">
+                Save changes
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js?v=3"></script>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let employees = [];
+let currentUser = null;
+let selectedEmployee = null;
+
+const roleNames = {
+    admin: "Administrator",
+    technician: "IT Technician",
+    employee: "Employee"
+};
+
+function notify(text, error = false) {
+    $("message").textContent = text;
+
+    $("message").style.color =
+        error ? "#dc2626" : "#059669";
+}
+
+
+// Verify administrator access
+
+async function initialize() {
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.getUser();
+
+        if (error || !data.user) {
+            location.replace("./");
+            return;
+        }
+
+        currentUser = data.user;
+
+        const result = await supabaseClient
+            .from("profiles")
+            .select("role")
+            .eq("id", currentUser.id)
+            .single();
+
+        if (result.error) throw result.error;
+
+        if (result.data.role !== "admin") {
+            $("loading").textContent =
+                "Access denied. Administrator privileges required.";
+            return;
+        }
+
+        $("userInfo").textContent =
+            currentUser.email + " | Administrator";
+
+        $("loading").hidden = true;
+        $("workspace").hidden = false;
+
+        await loadEmployees();
+
+    } catch (error) {
+
+        $("loading").hidden = false;
+        $("loading").textContent = error.message;
+
+    }
+
+}
+
+
+// Retrieve registered employees
+
+async function loadEmployees() {
+
+    notify("Loading employees...");
+
+    try {
+
+        let records = [];
+        let offset = 0;
+        const pageSize = 500;
+
+        while (true) {
+
+            const { data, error } =
+                await supabaseClient
+                    .rpc("get_employees")
+                    .range(offset, offset + pageSize - 1);
+
+            if (error) throw error;
+
+            records.push(...data);
+
+            if (data.length < pageSize) break;
+
+            offset += pageSize;
+
+        }
+
+        employees = records;
+
+        updateStatistics();
+        renderEmployees();
+
+    } catch (error) {
+
+        employees = [];
+        updateStatistics();
+        renderEmployees();
+        notify(error.message, true);
+
+    }
+
+}
+
+
+// Employee statistics
+
+function updateStatistics() {
+
+    $("totalUsers").textContent =
+        employees.length;
+
+    $("totalAdmins").textContent =
+        employees.filter(
+            user => user.role === "admin"
+        ).length;
+
+    $("totalTechnicians").textContent =
+        employees.filter(
+            user => user.role === "technician"
+        ).length;
+
+    $("totalEmployees").textContent =
+        employees.filter(
+            user => user.role === "employee"
+        ).length;
+
+}
+
+
+// Display employee directory
+
+function renderEmployees() {
+
+    const query = $("search").value.toLowerCase();
+    const role = $("roleFilter").value;
+
+    const filtered = employees.filter(user => {
+
+        const text = [
+            user.full_name || "",
+            user.email || ""
+        ].join(" ").toLowerCase();
+
+        return text.includes(query)
+            && (!role || user.role === role);
+
+    });
+
+    const list = $("employeeList");
+
+    list.replaceChildren();
+
+    filtered.forEach(user => {
+
+        const row = document.createElement("tr");
+
+        const values = [
+            user.full_name || "Not provided",
+            user.email,
+            user.role,
+            new Date(user.created_at)
+                .toLocaleDateString()
+        ];
+
+        values.forEach((value, index) => {
+
+            const cell = document.createElement("td");
+
+            if (index === 2) {
+
+                const badge =
+                    document.createElement("span");
+
+                badge.className = "badge " + user.role;
+
+                badge.textContent =
+                    roleNames[user.role] || user.role;
+
+                cell.appendChild(badge);
+
+            } else {
+
+                cell.textContent = value;
+
+            }
+
+            row.appendChild(cell);
+
+        });
+
+        const action = document.createElement("td");
+        const button = document.createElement("button");
+
+        button.textContent = "Edit";
+
+        button.addEventListener("click", () => {
+            openEditor(user);
+        });
+
+        action.appendChild(button);
+        row.appendChild(action);
+        list.appendChild(row);
+
+    });
+
+    if (!filtered.length) {
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 5;
+        cell.textContent = "No employees found.";
+
+        row.appendChild(cell);
+        list.appendChild(row);
+
+    }
+
+    notify(filtered.length + " user(s) found.");
+
+}
+
+
+// Open employee editor
+
+function openEditor(user) {
+
+    selectedEmployee = user;
+
+    $("editEmail").textContent = user.email;
+
+    $("fullName").value = user.full_name || "";
+
+    $("employeeRole").value = user.role;
+
+    $("employeeRole").disabled =
+        user.id === currentUser.id;
+
+    $("editMessage").textContent =
+        user.id === currentUser.id
+        ? "You cannot change your own role."
+        : "";
+
+    $("editDialog").showModal();
+
+}
+
+
+// Save employee changes
+
+$("editForm").addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    if (!selectedEmployee) return;
+
+    $("save").disabled = true;
+
+    $("editMessage").textContent = "Saving changes...";
+
+    try {
+
+        const newName = $("fullName").value.trim();
+        const newRole = $("employeeRole").value;
+
+        if (newRole !== selectedEmployee.role) {
+
+            const confirmed = confirm(
+                "Change this user's role to "
+                + roleNames[newRole] + "?"
+            );
+
+            if (!confirmed) {
+                $("editMessage").textContent =
+                    "Role change cancelled.";
+                return;
+            }
+
+        }
+
+        if (newName !== selectedEmployee.full_name) {
+
+            const { error } = await supabaseClient.rpc(
+                "update_employee_name",
+                {
+                    target_user: selectedEmployee.id,
+                    employee_name: newName
+                }
+            );
+
+            if (error) throw error;
+
+            selectedEmployee.full_name = newName;
+
+        }
+
+        if (newRole !== selectedEmployee.role) {
+
+            const { error } = await supabaseClient.rpc(
+                "update_employee_role",
+                {
+                    target_user: selectedEmployee.id,
+                    new_role: newRole
+                }
+            );
+
+            if (error) throw error;
+
+            selectedEmployee.role = newRole;
+
+        }
+
+        $("editDialog").close();
+
+        await loadEmployees();
+
+    } catch (error) {
+
+        $("editMessage").textContent =
+            error.message
+            + " Some changes may already have been saved.";
+
+        $("editMessage").style.color = "#dc2626";
+
+    } finally {
+
+        $("save").disabled = false;
+
+    }
+
+});
+
+
+$("cancel").addEventListener("click", () => {
+    $("editDialog").close();
+});
+
+$("search").addEventListener(
+    "input", renderEmployees
+);
+
+$("roleFilter").addEventListener(
+    "change", renderEmployees
+);
+
+$("refresh").addEventListener(
+    "click", loadEmployees
+);
+
+
+// Sign out
+
+$("logout").addEventListener("click", async event => {
+
+    event.preventDefault();
+
+    const { error } =
+        await supabaseClient.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    location.replace("./");
+
+});
+
+initialize();
+
+</script>
+
+</body>
+</html>
+
