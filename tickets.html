@@ -430,8 +430,28 @@ async function initialize() {
 
         $("workspace").hidden = false;
 
-        await loadDepartments();
-        await loadTickets();
+        
+await loadDepartments();
+await loadTickets();
+
+const params = new URLSearchParams(
+    window.location.search
+);
+
+if (params.get("new") === "1") {
+
+    $("formMessage").textContent = "";
+
+    $("ticketDialog").showModal();
+
+    history.replaceState(
+        null,
+        "",
+        "tickets.html"
+    );
+
+}
+
 
         // Automatically open new ticket form
         const params = new URLSearchParams(
