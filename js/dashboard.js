@@ -22,6 +22,33 @@ async function initialize() {
                 .single();
 
         if (profileError) throw profileError;
+        
+if (profile.role === "employee") {
+
+    location.replace("employee.html");
+
+    return;
+
+}
+
+if (!["admin", "technician"].includes(profile.role)) {
+
+    throw new Error("Access denied.");
+
+}
+
+if (profile.role === "technician") {
+
+    const employeesLink =
+        document.querySelector('a[href="users.html"]');
+
+    if (employeesLink) {
+        employeesLink.hidden = true;
+        employeesLink.style.display = "none";
+    }
+
+}
+
 
         document.getElementById("userEmail").textContent =
             data.user.email + " | " + profile.role;
