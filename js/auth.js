@@ -1,91 +1,214 @@
 
-const password = document.getElementById("password");
-const toggle = document.getElementById("togglePassword");
-const message = document.getElementById("message");
-const form = document.getElementById("loginForm");
-const emailInput = document.getElementById("email");
+const loginForm =
+    document.getElementById("loginForm");
 
-const siteURL = "https://omar144-maker.github.io/techdesk/";
+const emailInput =
+    document.getElementById("email");
+
+const passwordInput =
+    document.getElementById("password");
+
+const message =
+    document.getElementById("message");
+
+const signupLink =
+    document.getElementById("signupLink");
+
+const forgotPassword =
+    document.getElementById("forgotPassword");
+
+const togglePassword =
+    document.getElementById("togglePassword");
+
+let busy = false;
 
 function showMessage(text, error = false) {
+
     message.textContent = text;
-    message.style.color = error ? "#dc2626" : "#059669";
+
+    message.style.color =
+        error ? "#dc2626" : "#059669";
+
 }
 
-// Show and hide password
-toggle.addEventListener("click", () => {
-    const hidden = password.type === "password";
-    password.type = hidden ? "text" : "password";
-    toggle.textContent = hidden ? "Hide" : "Show";
-});
+async function redirectUser() {
 
-// Login
-form.addEventListener("submit", async (event) => {
+    await TechDeskRoles.redirectToDashboard();
+
+}
+
+// User login
+
+loginForm.addEventListener("submit", async event => {
+
     event.preventDefault();
+
+    if (busy) return;
+
+    busy = true;
 
     showMessage("Signing in...");
 
     try {
-        const { data, error } =
+
+        const { error } =
             await supabaseClient.auth.signInWithPassword({
+
                 email: emailInput.value.trim(),
-                password: password.value
+
+                password: passwordInput.value
+
             });
 
         if (error) throw error;
 
-        showMessage("Login successful!");
-        window.location.href = "dashboard.html";
+        showMessage("Login successful. Redirecting...");
+
+        await redirectUser();
 
     } catch (error) {
+
         showMessage(error.message, true);
+
+    } finally {
+
+        busy = false;
+
     }
+
 });
 
-// Create account
-document.getElementById("signupLink")
-    .addEventListener("click", async (event) => {
-        event.preventDefault();
+// Account registration
 
-        if (!form.reportValidity()) return;
+signupLink.addEventListener("click", async event => {
 
-        if (password.value.length < 8) {
-            showMessage(
-                "Password must contain at least 8 characters.",
-                true
-            );
-            return;
-        }
+    event.preventDefault();
 
-        showMessage("Creating your account...");
+    if (busy) return;
 
-        try {
-            const { data, error } =
-                await supabaseClient.auth.signUp({
-                    email: emailInput.value.trim(),
-                    password: password.value,
-                    options: {
-                        emailRedirectTo: siteURL
-                    }
-                });
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
 
-            if (error) throw error;
-
-            showMessage(
-                "Registration submitted! Check your email for a verification link."
-            );
-
-        } catch (error) {
-            showMessage(error.message, true);
-        }
-    });
-
-// Forgot password
-document.getElementById("forgotPassword")
-    .addEventListener("click", (event) => {
-        event.preventDefault();
+    if (!email || password.length < 6) {
 
         showMessage(
-            "Password recovery will be available in the next update."
+            "Enter a valid email and a password of at least 6 characters.",
+            true
         );
-    });
+
+        return;
+
+    }
+
+    const fullName = prompt("Enter your full name:");
+
+    if (!fullName || !fullName.trim()) return;
+
+    if (fullName.trim().length > 150) {
+
+        showMessage("Name is too long.", true);
+        return;
+
+    }
+
+    busy = true;
+
+    showMessage("Creating your account...");
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.signUp({
+
+                email: email,
+
+                password: password,
+
+                options: {
+
+                    emailRedirectTo:
+                        new URL("./", location.href).href,
+
+                    data: {
+                        full_name: fullName.trim()
+                    }
+
+                }
+
+            });
+
+        if (error) throw error;
+
+        if (data.session) {
+
+            await redirectUser();
+
+        } else {
+
+            showMessage(
+                "Check your email to confirm your registration."
+            );
+
+        }
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+
+    } finally {
+
+        busy = false;
+
+    }
+
+});
+
+// Password visibility
+
+togglePassword.addEventListener("click", event => {
+
+    event.preventDefault();
+
+    passwordInput.type =
+        passwordInput.type === "password"
+        ? "text"
+        : "password";
+
+});
+
+// Password recovery placeholder
+
+forgotPassword.addEventListener("click", event => {
+
+    event.preventDefault();
+
+    showMessage(
+        "Password recovery is coming soon. Contact your administrator."
+    );
+
+});
+
+// Redirect existing authenticated users
+
+async function checkSession() {
+
+    try {
+
+        const { data, error } =
+            await supabaseClient.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+            await redirectUser();
+        }
+
+    } catch (error) {
+
+        showMessage(error.message, true);
+
+    }
+
+}
+
+checkSession();
