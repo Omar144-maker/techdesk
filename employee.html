@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>TechDesk | Employee Portal</title>
+
+    <link rel="stylesheet"
+          href="css/employee.css">
+</head>
+
+<body>
+
+<aside id="sidebar">
+
+    <div class="brand">
+        Tech<span>Desk</span>
+    </div>
+
+    <small class="section-label">
+        EMPLOYEE PORTAL
+    </small>
+
+    <nav>
+
+        <a href="employee.html" class="active">
+            ◈ &nbsp; Home
+        </a>
+
+        <a href="tickets.html">
+            ☷ &nbsp; My tickets
+        </a>
+
+        <a href="#" data-pending>
+            ▣ &nbsp; My equipment
+        </a>
+
+        <a href="#" data-pending>
+            ▤ &nbsp; Knowledge base
+        </a>
+
+        <a href="#" data-pending>
+            ♙ &nbsp; My profile
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <small>TECHDESK · V1.0</small>
+
+        <button id="logout">
+            Sign out ↗
+        </button>
+    </div>
+
+</aside>
+
+<main>
+
+    <header>
+
+        <button id="menu"
+                aria-label="Toggle navigation">
+            ☰
+        </button>
+
+        <span>Employee portal / Home</span>
+
+        <div id="userEmail">
+            Checking session...
+        </div>
+
+    </header>
+
+    <p id="loading" role="status">
+        Loading your workspace...
+    </p>
+
+    <section id="workspace" hidden>
+
+        <div class="intro">
+
+            <p class="eyebrow">
+                EMPLOYEE SELF-SERVICE
+            </p>
+
+            <h1 id="welcome">
+                Welcome back!
+            </h1>
+
+            <p>
+                How can our IT team help you today?
+            </p>
+
+        </div>
+
+        <div class="hero">
+
+            <div class="hero-icon">🎧</div>
+
+            <div>
+                <h2>Need IT assistance?</h2>
+
+                <p>
+                    Submit a support request and let
+                    our IT team assist you.
+                </p>
+
+                <a href="tickets.html?new=1"
+                   class="hero-button">
+                    + Create support ticket
+                </a>
+            </div>
+
+        </div>
+
+        <p id="notice" role="status"></p>
+
+        <div class="stats">
+
+            <article>
+                <small>My tickets</small>
+                <strong id="total">—</strong>
+                <span>All my requests</span>
+            </article>
+
+            <article>
+                <small>Open tickets</small>
+                <strong id="open">—</strong>
+                <span class="amber">
+                    Awaiting support
+                </span>
+            </article>
+
+            <article>
+                <small>In progress</small>
+                <strong id="progress">—</strong>
+                <span class="blue">
+                    Being investigated
+                </span>
+            </article>
+
+            <article>
+                <small>Resolved</small>
+                <strong id="resolved">—</strong>
+                <span class="green">
+                    Completed requests
+                </span>
+            </article>
+
+        </div>
+
+        <article class="card">
+
+            <div class="card-header">
+
+                <div>
+                    <h2>My recent tickets</h2>
+
+                    <p>
+                        Track your support requests.
+                    </p>
+                </div>
+
+                <a href="tickets.html">
+                    View all tickets →
+                </a>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Subject</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="ticketList">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </article>
+
+        <div class="quick-links">
+
+            <article class="card">
+
+                <div class="quick-icon">💻</div>
+
+                <h3>My equipment</h3>
+
+                <p>
+                    View IT equipment assigned to you.
+                </p>
+
+                <button data-pending>
+                    View equipment
+                </button>
+
+            </article>
+
+            <article class="card">
+
+                <div class="quick-icon">📚</div>
+
+                <h3>Knowledge base</h3>
+
+                <p>
+                    Find solutions to common IT issues.
+                </p>
+
+                <button data-pending>
+                    Browse articles
+                </button>
+
+            </article>
+
+            <article class="card">
+
+                <div class="quick-icon">🎫</div>
+
+                <h3>Support history</h3>
+
+                <p>
+                    Review previous support requests.
+                </p>
+
+                <a href="tickets.html"
+                   class="primary-button">
+                    View history
+                </a>
+
+            </article>
+
+        </div>
+
+        <footer>
+            TechDesk IT Service Management System
+        </footer>
+
+    </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js?v=3"></script>
+<script src="js/roles.js?v=1"></script>
+<script src="js/employee.js?v=1"></script>
+
+</body>
+</html>
