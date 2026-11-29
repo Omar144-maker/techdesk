@@ -61,13 +61,26 @@ document.getElementById('search')
     });
 
 // Pending application modules
-document.querySelectorAll('[data-pending], #newTicket')
+
+document.getElementById('newTicket')
+    .addEventListener('click', () => {
+        window.location.href = 'tickets.html';
+    });
+
+document.querySelectorAll('[data-pending]')
     .forEach(element => {
         element.addEventListener('click', event => {
             event.preventDefault();
 
-            notice.textContent =
-                'This module is coming in the next development phase. Demo data only.';
+            if (element.textContent.trim()
+                .toLowerCase().includes('tickets')) {
+
+                window.location.href = 'tickets.html';
+
+            } else {
+                notice.textContent =
+                    'This module is coming soon.';
+            }
         });
     });
 
